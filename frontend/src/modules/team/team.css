@@ -1,0 +1,213 @@
+/* ==========================================================
+   Team page – styled like a staff access board.
+   Each person is a "pass" card with a coloured strip for their role.
+   ========================================================== */
+
+.team-page { padding-bottom: 80px; }
+
+.team-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+.team-hero h1 { font-size: 30px; }
+.team-hero-text { margin: 6px 0 0; color: var(--muted); max-width: 560px; }
+
+/* Role filter chips and search */
+.team-roles { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+.role-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 8px 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+.role-chip span {
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--line-soft);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 22px;
+  text-align: center;
+}
+.role-chip:hover { color: var(--ink); border-color: #cbd5e1; }
+.role-chip.is-active { background: var(--ink); border-color: var(--ink); color: #fff; }
+.role-chip.is-active span { background: rgba(255, 255, 255, 0.2); color: #fff; }
+
+.team-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 220px;
+  max-width: 360px;
+  margin-left: auto;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--subtle);
+}
+.team-search:focus-within { border-color: var(--brand); box-shadow: var(--ring); }
+.team-search input { flex: 1; min-width: 0; border: none; outline: none; background: none; font: inherit; color: var(--ink); }
+
+/* ---------- Pass cards ---------- */
+
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pass {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  padding: 0 0 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  font: inherit;
+  color: inherit;
+  transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+}
+.pass:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: #cbd5e1; }
+
+/* The coloured strip along the top shows the role, like a lanyard colour. */
+.pass-strip { height: 6px; background: var(--strip, var(--subtle)); }
+.pass.role-admin { --strip: var(--brand); }
+.pass.role-staff { --strip: var(--active); }
+.pass.role-intern { --strip: var(--published); }
+
+.pass-top { display: flex; align-items: center; gap: 14px; padding: 0 20px; }
+.pass-id { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.pass-id strong { color: var(--ink); font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pass-id .muted { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.pass-meta { display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 13px; }
+
+.role-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.role-pill-admin { background: var(--brand-soft); color: var(--brand); }
+.role-pill-staff { background: var(--active-bg); color: var(--active); }
+.role-pill-intern { background: var(--published-bg); color: var(--published); }
+
+/* Workload numbers at the bottom of each pass */
+.pass-load {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0 20px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+.pass-load strong { display: block; color: var(--ink); font-size: 20px; line-height: 1.2; }
+.pass-load .is-late strong { color: var(--danger); }
+
+/* ---------- Side panel: details ---------- */
+
+.member-details { display: flex; flex-direction: column; gap: 22px; }
+
+.member-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, #fff5f5, #f5f7ff);
+  border: 1px solid var(--line-soft);
+}
+.member-card > div { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.member-mail { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; font-size: 14px; }
+
+.member-numbers {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.member-numbers > div { display: flex; flex-direction: column; align-items: center; padding: 14px 4px; }
+.member-numbers > div + div { border-left: 1px solid var(--line-soft); }
+.member-numbers strong { font-size: 20px; color: var(--ink); }
+.member-numbers span { font-size: 12px; color: var(--muted); }
+.member-numbers .is-late strong { color: var(--danger); }
+
+.member-subhead { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 10px; }
+.member-tasks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.member-task {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s, background 0.15s;
+}
+.member-task:hover { border-color: var(--brand); background: #fffafa; }
+.member-task-title { font-weight: 600; color: var(--ink); }
+.member-task .muted { grid-column: 1; font-size: 13px; }
+.member-task .due-label { grid-column: 2; grid-row: 1; align-self: start; }
+
+/* ---------- Side panel: form ---------- */
+
+.member-form { display: flex; flex-direction: column; gap: 4px; }
+.member-form .field { margin-bottom: 18px; }
+.member-form .field:last-child { margin-bottom: 0; }
+
+.role-picker { display: grid; gap: 8px; }
+.role-option {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 2px 12px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.role-option input { grid-row: 1 / span 2; margin-top: 3px; accent-color: var(--brand); }
+.role-option strong { color: var(--ink); font-size: 14px; }
+.role-option span { color: var(--muted); font-size: 13px; }
+.role-option.is-selected { border-color: var(--brand); background: var(--brand-soft); }
+.role-option:focus-within { box-shadow: var(--ring); }
+
+.member-form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }
+
+.btn-danger-quiet { color: var(--danger); border-color: #fecaca; background: #fff; }
+.btn-danger-quiet:hover { background: var(--danger-bg); border-color: var(--danger); }

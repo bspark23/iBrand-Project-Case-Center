@@ -1,12 +1,16 @@
-import ModulePlaceholder from '../../shared/ModulePlaceholder.jsx';
+import { Route, Routes } from 'react-router-dom';
+import PickerPage from './pages/PickerPage.jsx';
+import ChecklistPage from './pages/ChecklistPage.jsx';
+import './equipment.css';
 
-export default function EquipmentPage() {
+// Equipment routes (all under /equipment).
+//   /equipment              pick a project to pack for
+//   /equipment/:projectId   the checklist for that project
+export default function EquipmentModule() {
   return (
-    <ModulePlaceholder
-      code="M3"
-      name="Equipment Registry"
-      owner="Engineer B"
-      description="Equipment checklist per project with quantity, notes and PDF export."
-    />
+    <Routes>
+      <Route index element={<PickerPage />} />
+      <Route path=":projectId" element={<ChecklistPage />} />
+    </Routes>
   );
 }

@@ -1,12 +1,8 @@
-import ModulePlaceholder from '../../shared/ModulePlaceholder.jsx';
+import ShareLinksPage from './ShareLinksPage.jsx';
+import './shares.css';
 
-export default function ShareLinksPage() {
-  return (
-    <ModulePlaceholder
-      code="M6"
-      name="Share Links"
-      owner="Engineer D"
-      description="Create private links with an optional password and expiry date."
-    />
-  );
+// Staff page for creating and revoking share links (/share-links).
+// The public link pages (/share/:token) live in SharedPage.jsx and are registered in App.jsx.
+export default function ShareModule() {
+  return <ShareLinksPage />;
 }

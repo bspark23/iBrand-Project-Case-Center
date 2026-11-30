@@ -1,25 +1,33 @@
 // One place for all calls to the backend.
-// Modules must use this instead of calling fetch() directly,
-// so login tokens and errors are handled the same way everywhere.
+// Everything in the app talks to the server through here, so errors are handled the same way everywhere.
+//
+// Usage:
+//   api.get('/api/bootstrap')
+//   api.post('/api/clients', { name: 'Acme' })
+//   api.get(path, { headers: { 'X-Share-Access': token } })   // extra headers
 
-async function request(method, path, body) {
-  const headers = { Accept: 'application/json' };
-  const token = localStorage.getItem('ipcc_token');
-  if (token) headers.Authorization = `Bearer ${token}`;
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+const NETWORK_MESSAGE = "Can't reach the server. Check that the backend is running.";
 
-  const res = await fetch(path, {
-    method,
-    headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+async function request(method, path, { body, headers = {} } = {}) {
+  const init = { method, headers: { Accept: 'application/json', ...headers } };
+  if (body !== undefined) {
+    init.headers['Content-Type'] = 'application/json';
+    init.body = JSON.stringify(body);
+  }
+
+  let res;
+  try {
+    res = await fetch(path, init);
+  } catch {
+    // fetch() only throws when the request never reached the server.
+    throw Object.assign(new Error(NETWORK_MESSAGE), { code: 'NETWORK' });
+  }
 
   if (res.status === 204) return null;
 
   const data = await res.json().catch(() => null);
   if (!res.ok) {
-    const message = data?.error?.message || `Request failed (${res.status})`;
-    const error = new Error(message);
+    const error = new Error(data?.error?.message || `Request failed (${res.status})`);
     error.status = res.status;
     error.code = data?.error?.code;
     throw error;
@@ -28,8 +36,8 @@ async function request(method, path, body) {
 }
 
 export const api = {
-  get: (path) => request('GET', path),
-  post: (path, body) => request('POST', path, body),
-  patch: (path, body) => request('PATCH', path, body),
-  delete: (path) => request('DELETE', path),
+  get: (path, options) => request('GET', path, options),
+  post: (path, body, options) => request('POST', path, { ...options, body }),
+  patch: (path, body, options) => request('PATCH', path, { ...options, body }),
+  delete: (path, options) => request('DELETE', path, options),
 };
