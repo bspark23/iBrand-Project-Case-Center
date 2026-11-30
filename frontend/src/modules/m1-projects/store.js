@@ -1,108 +1,47 @@
-// Where clients and projects are kept until the backend is connected.
+// Clients and projects.
 //
-// Data is saved in this browser's localStorage, so it survives a refresh.
-// It is NOT shared between computers or browsers yet. When the backend is
-// ready (P1-A04, P1-A05), only this file changes: each function will call
-// src/shared/api.js instead.
+// Reading:  useClients(), useProjects(), useProject(id), getClients(), getProjects()
+// Clients:  createClient(values), updateClient(id, values), deleteClient(id)
+// Projects: createProject(values), updateProject(id, values), setProjectStatus(id, status),
+//           markProjectDone(id), publishProject(id), unpublishProject(id), deleteProject(id)
 //
-// Reading:   useClients(), useProjects(), useProject(id)
-// Clients:   createClient(values), updateClient(id, values), deleteClient(id)
-// Projects:  createProject(values), updateProject(id, values), setProjectStatus(id, status), markProjectDone(id),
-//            publishProject(id), deleteProject(id)
-// Every changing function throws an Error with a readable message if it can't do the job.
+// Every function checks the rules first and throws a readable Error if one is broken.
+// Then it updates the screen and saves to the server in the background (see shared/dataStore.js).
+// The server checks the same rules again, so a bad change can never be saved.
 
-import { useMemo, useSyncExternalStore } from 'react';
-import { canMarkDone, getPublishState, pickEditable } from './projectRules.js';
-import { normalizeClient } from './clientRules.js';
+import { useMemo } from 'react';
+import { useData, getData, commit } from '../../shared/dataStore.js';
+import { api } from '../../shared/api.js';
+import { newId, nowIso } from '../../shared/ids.js';
+import { canMarkDone, getPublishState, pickEditable, validateProject } from './projectRules.js';
+import { normalizeClient, validateClient } from './clientRules.js';
 import { PROJECT_STATUSES } from './labels.js';
 
-const STORAGE_KEY = 'ipcc.data.v1';
-const EMPTY = { clients: [], projects: [] };
+const firstError = (errors) => Object.values(errors)[0];
 
-const storage = typeof window !== 'undefined' ? window.localStorage : null;
+// ---------- Reading ----------
 
-function load() {
-  if (!storage) return EMPTY;
-  try {
-    const data = JSON.parse(storage.getItem(STORAGE_KEY) ?? 'null');
-    return {
-      clients: Array.isArray(data?.clients) ? data.clients : [],
-      projects: Array.isArray(data?.projects) ? data.projects : [],
-    };
-  } catch {
-    return EMPTY;
-  }
+export const getClients = () => getData().clients;
+export const getProjects = () => getData().projects;
+
+export function useClients() {
+  const { clients } = useData();
+  return useMemo(() => [...clients].sort((a, b) => a.name.localeCompare(b.name)), [clients]);
 }
 
-let state = load();
-const listeners = new Set();
-const emit = () => listeners.forEach((listener) => listener());
-
-// Save first; only update the screen if saving worked, so nothing is lost silently.
-function setState(next) {
-  try {
-    storage?.setItem(STORAGE_KEY, JSON.stringify(next));
-  } catch {
-    throw new Error("Couldn't save. This browser's storage may be full or blocked.");
-  }
-  state = next;
-  emit();
-}
-
-// Keep other open tabs in sync.
-if (typeof window !== 'undefined') {
-  window.addEventListener('storage', (event) => {
-    if (event.key === STORAGE_KEY) {
-      state = load();
-      emit();
-    }
-  });
-}
-
-function subscribe(listener) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-const getSnapshot = () => state;
-const useStore = () => useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
-
-// crypto.randomUUID only works on localhost/https, so fall back when opened over a LAN IP.
-function newId() {
-  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
-  return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16));
-}
-const now = () => new Date().toISOString();
-
+// Each project comes with its client attached as project.client.
 const withClient = (project, clients) => ({
   ...project,
   client: clients.find((c) => c.id === project.client_id) ?? null,
 });
 
-function findProject(id) {
-  const project = state.projects.find((p) => p.id === id);
-  if (!project) throw new Error('Project not found. It may have been deleted.');
-  return project;
-}
-
-function replaceProject(updated) {
-  setState({ ...state, projects: state.projects.map((p) => (p.id === updated.id ? updated : p)) });
-  return updated;
-}
-
-// ---------- Reading ----------
-
-export function useClients() {
-  const { clients } = useStore();
-  return useMemo(() => [...clients].sort((a, b) => a.name.localeCompare(b.name)), [clients]);
-}
-
 export function useProjects() {
-  const { projects, clients } = useStore();
+  const { projects, clients } = useData();
   return useMemo(() => projects.map((p) => withClient(p, clients)), [projects, clients]);
 }
 
 export function useProject(id) {
-  const { projects, clients } = useStore();
+  const { projects, clients } = useData();
   return useMemo(() => {
     const project = projects.find((p) => p.id === id);
     return project ? withClient(project, clients) : null;
@@ -112,70 +51,88 @@ export function useProject(id) {
 // ---------- Clients ----------
 
 export function createClient(values) {
-  const client = { id: newId(), ...normalizeClient(values), created_at: now() };
-  setState({ ...state, clients: [...state.clients, client] });
+  const error = firstError(validateClient(values, { existing: getClients() }));
+  if (error) throw new Error(error);
+
+  const client = { id: newId(), ...normalizeClient(values), created_at: nowIso() };
+  commit({ clients: [...getClients(), client] }, () => api.post('/api/clients', client));
   return client;
 }
 
 export function updateClient(id, values) {
-  const existing = state.clients.find((c) => c.id === id);
+  const error = firstError(validateClient(values, { existing: getClients(), editingId: id }));
+  if (error) throw new Error(error);
+
+  const changes = normalizeClient(values);
+  const existing = getClients().find((c) => c.id === id);
   if (!existing) throw new Error('Client not found. It may have been deleted.');
-  const updated = { ...existing, ...normalizeClient(values) };
-  setState({ ...state, clients: state.clients.map((c) => (c.id === id ? updated : c)) });
+
+  const updated = { ...existing, ...changes };
+  commit({ clients: getClients().map((c) => (c.id === id ? updated : c)) }, () => api.patch(`/api/clients/${id}`, changes));
   return updated;
 }
 
 // A client with projects can't be deleted, so no project is left without a client.
 export function deleteClient(id) {
-  const count = state.projects.filter((p) => p.client_id === id).length;
+  const count = getProjects().filter((p) => p.client_id === id).length;
   if (count > 0) {
     throw new Error(`This client still has ${count} ${count === 1 ? 'project' : 'projects'}. Delete those first.`);
   }
-  setState({ ...state, clients: state.clients.filter((c) => c.id !== id) });
+  commit({ clients: getClients().filter((c) => c.id !== id) }, () => api.delete(`/api/clients/${id}`));
 }
 
 // ---------- Projects ----------
 
-function cleanProject(values) {
-  const picked = pickEditable(values);
-  if (!state.clients.some((c) => c.id === picked.client_id)) {
-    throw new Error('Pick a client that exists.');
-  }
-  return { ...picked, title: picked.title.trim() };
+function checkProjectValues(values, { isPublished = false } = {}) {
+  const error = firstError(validateProject(values, { clients: getClients(), isPublished }));
+  if (error) throw new Error(error);
+}
+
+function findProject(id) {
+  const project = getProjects().find((p) => p.id === id);
+  if (!project) throw new Error('Project not found. It may have been deleted.');
+  return project;
+}
+
+// Replaces one project on screen and sends the change to the server.
+function saveProject(updated, send) {
+  commit({ projects: getProjects().map((p) => (p.id === updated.id ? updated : p)) }, send);
+  return updated;
 }
 
 export function createProject(values) {
-  const time = now();
+  checkProjectValues(values);
+  const now = nowIso();
   const project = {
     id: newId(),
-    ...cleanProject(values),
+    ...pickEditable(values),
+    title: values.title.trim(),
     is_published: false,
     published_at: null,
-    created_by: null, // set to the logged-in user once login exists (P1-A02)
-    created_at: time,
-    updated_at: time,
+    created_by: null, // set to the logged-in user once login exists
+    created_at: now,
+    updated_at: now,
   };
-  setState({ ...state, projects: [project, ...state.projects] });
+  commit({ projects: [project, ...getProjects()] }, () => api.post('/api/projects', project));
   return project;
 }
 
 export function updateProject(id, values) {
   const existing = findProject(id);
-  const changes = cleanProject(values);
-  if (existing.is_published && changes.status !== 'delivered') {
-    throw new Error('A published project must stay Delivered.');
-  }
-  return replaceProject({ ...existing, ...changes, updated_at: now() });
+  checkProjectValues(values, { isPublished: existing.is_published });
+
+  const merged = { ...existing, ...pickEditable(values), title: values.title.trim(), updated_at: nowIso() };
+  return saveProject(merged, () => api.patch(`/api/projects/${id}`, pickEditable(merged)));
 }
 
-// Change only the status (Start, Mark as done, Archive, Restore).
+// Change only the status: Start, Mark as done, Archive, Restore.
 export function setProjectStatus(id, status) {
   const existing = findProject(id);
   if (!PROJECT_STATUSES.some((s) => s.value === status)) throw new Error('Unknown status.');
-  if (existing.is_published && status !== 'delivered') {
-    throw new Error('A published project must stay Delivered.');
-  }
-  return replaceProject({ ...existing, status, updated_at: now() });
+  if (existing.is_published && status !== 'delivered') throw new Error('A published project must stay Delivered.');
+
+  const updated = { ...existing, status, updated_at: nowIso() };
+  return saveProject(updated, () => api.patch(`/api/projects/${id}`, pickEditable(updated)));
 }
 
 // "Done" means the work is delivered to the client.
@@ -188,24 +145,33 @@ export function publishProject(id) {
   const existing = findProject(id);
   const { canPublish, reason } = getPublishState(existing);
   if (!canPublish) throw new Error(reason);
-  // Rule 2: is_published and published_at are always set together.
-  const time = now();
-  return replaceProject({ ...existing, is_published: true, published_at: time, updated_at: time });
+
+  // is_published and published_at always change together.
+  const now = nowIso();
+  const updated = { ...existing, is_published: true, published_at: now, updated_at: now };
+  return saveProject(updated, () => api.post(`/api/projects/${id}/publish`));
 }
 
-// Takes a project out of the Case Library. (Admin only once login exists.)
 export function unpublishProject(id) {
   const existing = findProject(id);
   if (!existing.is_published) throw new Error('This project is not published.');
-  // Rule 2: is_published and published_at change together.
-  return replaceProject({ ...existing, is_published: false, published_at: null, updated_at: now() });
+
+  const updated = { ...existing, is_published: false, published_at: null, updated_at: nowIso() };
+  return saveProject(updated, () => api.post(`/api/projects/${id}/unpublish`));
 }
 
-// Read-only access for other modules' stores (e.g. the Task Board checks a project exists).
-export const getProjects = () => state.projects;
-export const getClients = () => state.clients;
-
+// Deleting a project also removes its tasks, equipment, media and share links.
 export function deleteProject(id) {
   findProject(id);
-  setState({ ...state, projects: state.projects.filter((p) => p.id !== id) });
+  const data = getData();
+  commit(
+    {
+      projects: data.projects.filter((p) => p.id !== id),
+      tasks: data.tasks.filter((t) => t.project_id !== id),
+      equipment: data.equipment.filter((e) => e.project_id !== id),
+      media: data.media.filter((m) => m.project_id !== id),
+      share_links: data.share_links.filter((s) => s.target_id !== id),
+    },
+    () => api.delete(`/api/projects/${id}`)
+  );
 }

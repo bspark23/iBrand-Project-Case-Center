@@ -1,0 +1,188 @@
+/* ==========================================================
+   M3 Equipment – packing lists. Accent colour: amber.
+   Shared colours and cards come from src/styles.css.
+   ========================================================== */
+
+.eq-page { --eq: #ea580c; --eq-soft: #fff4ec; --eq-deep: #9a3412; }
+
+.eq-eyebrow { color: var(--eq); }
+
+/* ---------- Picker ---------- */
+
+.eq-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+
+.eq-pick {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+}
+.eq-pick::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--eq), #fb923c);
+}
+.eq-pick:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: #fed7aa; }
+
+.eq-pick-top { display: flex; align-items: center; gap: 10px; }
+.eq-pick-client { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 13px; font-weight: 600; }
+.eq-pick-status { padding: 2px 8px; border-radius: 999px; background: var(--line-soft); color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.eq-pick-title { color: var(--ink); font-size: 18px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; overflow-wrap: anywhere; }
+.eq-pick-bar { height: 8px; margin-top: auto; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
+.eq-pick-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--eq), #fbbf24); transition: width 0.35s; }
+.eq-pick-foot { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
+.eq-pick-open { display: inline-flex; align-items: center; gap: 4px; color: var(--eq); font-weight: 700; }
+
+/* ---------- Checklist hero ---------- */
+
+.eq-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 24px;
+  padding: 26px 28px;
+  margin-bottom: 16px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(251, 146, 60, 0.18), transparent 45%),
+    var(--panel);
+}
+.eq-hero h1 { font-size: 26px; margin: 4px 0 6px; overflow-wrap: anywhere; }
+.eq-hero p { margin: 0; }
+.eq-hero-client { display: flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 600; font-size: 14px; }
+
+.eq-ring-wrap { position: relative; width: 112px; height: 112px; }
+.eq-ring { transform: rotate(-90deg); }
+.eq-ring-track { fill: none; stroke: var(--line-soft); stroke-width: 10; }
+.eq-ring-fill { fill: none; stroke: var(--eq); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 0.45s ease; }
+.eq-ring-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+.eq-ring-text strong { font-size: 26px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.eq-ring-text span { font-size: 12px; color: var(--muted); }
+
+.eq-export { background: var(--ink); border-color: var(--ink); color: #fff; box-shadow: var(--shadow-sm); }
+.eq-export:hover { background: #1e293b; border-color: #1e293b; color: #fff; }
+
+/* ---------- Add form ---------- */
+
+.eq-add {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.6fr) auto minmax(140px, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 14px;
+  border-style: dashed;
+}
+.eq-add:focus-within { border-style: solid; border-color: var(--eq); box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.12); }
+.eq-add-name { display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px; border-radius: 10px; background: var(--bg); color: var(--subtle); min-width: 0; }
+.eq-add-name input,
+.eq-add-notes { flex: 1; min-width: 0; border: none; outline: none; background: none; font: inherit; font-size: 14px; color: var(--ink); }
+.eq-add-notes { height: 42px; padding: 0 12px; border-radius: 10px; background: var(--bg); }
+.eq-add-name:focus-within,
+.eq-add-notes:focus { box-shadow: inset 0 0 0 1.5px var(--eq); background: #fff; }
+
+/* ---------- Stepper (− 2 +) ---------- */
+
+.eq-stepper { display: inline-flex; align-items: center; height: 34px; border: 1px solid var(--line); border-radius: 10px; background: #fff; overflow: hidden; }
+.eq-stepper button { width: 32px; height: 100%; border: none; background: none; color: var(--muted); font-size: 16px; font-weight: 600; cursor: pointer; }
+.eq-stepper button:hover:not(:disabled) { background: var(--eq-soft); color: var(--eq-deep); }
+.eq-stepper button:disabled { opacity: 0.35; cursor: not-allowed; }
+.eq-stepper span { min-width: 30px; text-align: center; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; font-size: 14px; }
+
+/* ---------- Filters ---------- */
+
+.eq-filters { display: flex; gap: 6px; margin-bottom: 12px; }
+.eq-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.eq-filter span { padding: 0 7px; border-radius: 999px; background: var(--line-soft); font-size: 12px; line-height: 20px; }
+.eq-filter.is-active { background: var(--eq); border-color: var(--eq); color: #fff; }
+.eq-filter.is-active span { background: rgba(255, 255, 255, 0.25); }
+
+/* ---------- List rows ---------- */
+
+.eq-list { margin: 0; padding: 0; list-style: none; overflow: hidden; }
+.eq-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto 36px;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line-soft);
+  transition: background 0.15s;
+}
+.eq-row:last-child { border-bottom: none; }
+.eq-row:hover { background: #fffaf6; }
+.eq-row.is-ticked .eq-name { color: var(--subtle); text-decoration: line-through; }
+.eq-row.is-ticked { background: #fcfcfd; }
+
+/* The round tick button. */
+.eq-tick {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid #cbd5e1;
+  border-radius: 50%;
+  background: #fff;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+.eq-tick:hover { border-color: var(--eq); }
+.eq-tick:active { transform: scale(0.92); }
+.eq-tick[aria-pressed='true'] { background: #16a34a; border-color: #16a34a; }
+
+.eq-row-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.eq-name,
+.eq-notes {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  padding: 3px 6px;
+  margin-left: -6px;
+  outline: none;
+}
+.eq-name { color: var(--ink); font-weight: 600; font-size: 15px; }
+.eq-notes { color: var(--muted); font-size: 13px; }
+.eq-name:hover,
+.eq-notes:hover { background: var(--bg); }
+.eq-name:focus,
+.eq-notes:focus { background: #fff; border-color: var(--eq); box-shadow: var(--ring); }
+.eq-notes::placeholder { color: #cbd5e1; }
+
+/* Deleting an item uses the shared icon button, styled in projects.css. */
+.eq-row .icon-btn { opacity: 0.55; }
+.eq-row:hover .icon-btn { opacity: 1; }
+
+@media (max-width: 760px) {
+  .eq-hero { grid-template-columns: 1fr auto; }
+  .eq-export { grid-column: 1 / -1; justify-self: start; }
+  .eq-add { grid-template-columns: 1fr 1fr; }
+  .eq-add-name { grid-column: 1 / -1; }
+  .eq-add-notes { grid-column: 1 / -1; }
+  .eq-row { grid-template-columns: 28px minmax(0, 1fr) 36px; }
+  .eq-row .eq-stepper { grid-column: 2; justify-self: start; }
+  .eq-row .icon-btn { grid-column: 3; grid-row: 1; }
+}

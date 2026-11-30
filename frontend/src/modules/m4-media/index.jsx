@@ -1,12 +1,16 @@
-import ModulePlaceholder from '../../shared/ModulePlaceholder.jsx';
+import { Route, Routes } from 'react-router-dom';
+import PickerPage from './pages/PickerPage.jsx';
+import GalleryPage from './pages/GalleryPage.jsx';
+import './media.css';
 
-export default function MediaPage() {
+// Media routes (all under /media).
+//   /media              pick a project
+//   /media/:projectId   the gallery for that project
+export default function MediaModule() {
   return (
-    <ModulePlaceholder
-      code="M4"
-      name="Media Repository"
-      owner="Engineer C"
-      description="Upload images, videos and documents. Thumbnails, tags and a gallery."
-    />
+    <Routes>
+      <Route index element={<PickerPage />} />
+      <Route path=":projectId" element={<GalleryPage />} />
+    </Routes>
   );
 }

@@ -1,12 +1,15 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { modules } from '../modules/index.js';
 import Icon from '../shared/ui/Icon.jsx';
+import Toaster from '../shared/ui/Toaster.jsx';
+import DataGate from './DataGate.jsx';
 
 const sections = [
   { key: 'internal', label: 'Internal Desk' },
   { key: 'public', label: 'Client Portal' },
 ];
 
+// The frame around every internal page: the sidebar, the page, and the message corner.
 export default function Layout() {
   return (
     <div className="layout">
@@ -51,8 +54,12 @@ export default function Layout() {
       </aside>
 
       <main className="content">
-        <Outlet />
+        <DataGate>
+          <Outlet />
+        </DataGate>
       </main>
+
+      <Toaster />
     </div>
   );
 }

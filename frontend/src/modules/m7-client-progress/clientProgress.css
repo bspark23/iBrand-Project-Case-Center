@@ -1,0 +1,322 @@
+/* ==========================================================
+   Client Progress – explains the share link system
+   ========================================================== */
+
+.progress-page { padding-bottom: 80px; }
+
+.progress-header {
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 2px solid var(--line-soft);
+}
+
+.progress-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--brand);
+  margin: 0 0 8px;
+}
+
+.progress-header h1 {
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+
+/* ---------- Explainer ---------- */
+
+.progress-explainer {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  padding: 32px;
+  margin-bottom: 40px;
+  background: linear-gradient(135deg, rgba(227, 6, 19, 0.03), rgba(99, 102, 241, 0.03));
+  border: 2px solid var(--line);
+}
+
+.progress-icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: 16px;
+  background: var(--brand);
+  color: #fff;
+}
+
+.progress-explainer h2 {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--ink);
+  margin: 0 0 12px;
+}
+
+.progress-explainer p {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink);
+  margin: 0;
+}
+
+.progress-explainer a {
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.progress-explainer a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Features ---------- */
+
+.progress-features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+.progress-feature {
+  display: flex;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: all 0.2s;
+}
+
+.progress-feature:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+}
+
+.progress-feature-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: rgba(227, 6, 19, 0.08);
+  color: var(--brand);
+}
+
+.progress-feature h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+
+.progress-feature p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* ---------- CTA ---------- */
+
+.progress-cta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 32px;
+  padding: 32px;
+  margin-bottom: 40px;
+  background: linear-gradient(135deg, var(--brand), #c10512);
+  color: #fff;
+  border: none;
+}
+
+.progress-cta h2 {
+  font-size: 24px;
+  font-weight: 800;
+  color: #fff;
+  margin: 0 0 8px;
+}
+
+.progress-cta p {
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0;
+}
+
+.progress-cta .btn-lg {
+  height: 52px;
+  padding: 0 32px;
+  font-size: 16px;
+  font-weight: 700;
+  background: #fff;
+  color: var(--brand);
+  border: none;
+  flex-shrink: 0;
+}
+
+.progress-cta .btn-lg:hover {
+  background: rgba(255, 255, 255, 0.95);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- Example Preview ---------- */
+
+.progress-example {
+  margin-bottom: 40px;
+}
+
+.progress-example h2 {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+
+.progress-example > p {
+  font-size: 15px;
+  color: var(--muted);
+  margin: 0 0 24px;
+}
+
+.progress-preview {
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+}
+
+.progress-preview-header {
+  padding: 32px;
+  background: linear-gradient(135deg, #e30613, #0d1117);
+  color: #fff;
+}
+
+.progress-preview-client {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  opacity: 0.95;
+}
+
+.progress-preview-avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.progress-preview-title {
+  font-size: 28px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.progress-preview-body {
+  padding: 32px;
+}
+
+.progress-preview-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.progress-preview-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.progress-preview-step > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: var(--panel);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.progress-preview-step.is-done {
+  color: rgb(16, 185, 129);
+  border-color: rgba(16, 185, 129, 0.3);
+  background: rgba(16, 185, 129, 0.05);
+}
+
+.progress-preview-step.is-done > span:first-child {
+  background: rgb(16, 185, 129);
+  border-color: rgb(16, 185, 129);
+  color: #fff;
+}
+
+.progress-preview-step.is-current {
+  color: var(--brand);
+  border-color: var(--brand);
+  background: rgba(227, 6, 19, 0.05);
+}
+
+.progress-preview-step.is-current > span:first-child {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+.progress-preview-status {
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line-soft);
+  font-size: 15px;
+  color: var(--ink);
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .progress-explainer {
+    flex-direction: column;
+  }
+
+  .progress-features {
+    grid-template-columns: 1fr;
+  }
+
+  .progress-cta {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .progress-cta .btn-lg {
+    width: 100%;
+  }
+
+  .progress-preview-steps {
+    grid-template-columns: 1fr;
+  }
+}

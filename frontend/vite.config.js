@@ -9,8 +9,10 @@ export default defineConfig({
   server: {
     host: true,
     port: 5173,
+    // Requests to /api and /uploads go to the backend, so pages never need the backend's address.
     proxy: {
       '/api': apiTarget,
+      '/uploads': apiTarget,
     },
   },
 });
